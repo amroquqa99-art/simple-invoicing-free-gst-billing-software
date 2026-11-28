@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { DIALOG_SELECTOR, shouldDismissOnDialogOpen } from '../utils/toastDialog';
 import { ERROR_TOAST_MS, SUCCESS_TOAST_MS, scheduleToastDismiss } from '../utils/toastTiming';
 
@@ -6,12 +6,13 @@ type ToastKind = 'success' | 'error';
 
 type ToastProps = {
   kind: ToastKind;
-  message: string;
+  message: ReactNode;
   onDismiss: () => void;
 };
 
 type StatusToastsProps = {
   error?: string;
+  renderError?: (message: string) => ReactNode;
   success?: string;
   onClearError: () => void;
   onClearSuccess: () => void;
@@ -43,6 +44,7 @@ function Toast({ kind, message, onDismiss }: ToastProps) {
 
 export default function StatusToasts({
   error,
+  renderError,
   success,
   onClearError,
   onClearSuccess,
@@ -119,7 +121,7 @@ export default function StatusToasts({
 
   return (
     <div className="toast-stack" aria-live="polite" aria-atomic="true">
-      {error ? <Toast kind="error" message={error} onDismiss={onClearError} /> : null}
+      {error ? <Toast kind="error" message={renderError ? renderError(error) : error} onDismiss={onClearError} /> : null}
       {success ? <Toast kind="success" message={success} onDismiss={onClearSuccess} /> : null}
     </div>
   );

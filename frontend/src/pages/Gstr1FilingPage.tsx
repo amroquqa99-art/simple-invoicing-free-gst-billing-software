@@ -22,6 +22,11 @@ const STEPS: { key: Gstr1Step; label: string }[] = [
   { key: 'summary', label: 'Summary' },
 ];
 
+export function filingErrorMessage(message: string) {
+  if (!message.toLowerCase().includes('company gstin') || !message.endsWith(' in Settings.')) return message;
+  return <>{message.slice(0, -'Settings.'.length)}<Link to="/settings/company">Settings</Link>.</>;
+}
+
 export default function Gstr1FilingPage() {
   const { activeFY } = useFY();
 
@@ -183,6 +188,7 @@ export default function Gstr1FilingPage() {
 
       <StatusToasts
         error={error}
+        renderError={filingErrorMessage}
         success={success}
         onClearError={() => setError('')}
         onClearSuccess={() => setSuccess('')}
@@ -365,7 +371,7 @@ export default function Gstr1FilingPage() {
                           ) : '—'}
                         </td>
                         <td className="text-xs">{err.field}</td>
-                        <td className="text-xs">{err.message}</td>
+                        <td className="text-xs">{err.field === 'Company GSTIN' ? filingErrorMessage(err.message) : err.message}</td>
                         <td>
                           <span
                             className={`invoice-type-badge ${

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { StaticRouter } from 'react-router-dom/server';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import Gstr1FilingPage from './Gstr1FilingPage';
+import Gstr1FilingPage, { filingErrorMessage } from './Gstr1FilingPage';
 
 vi.mock('../context/FYContext', () => ({
   useFY: () => ({ activeFY: { start_date: '2026-04-01', end_date: '2027-03-31' } }),
@@ -28,5 +28,19 @@ describe('Gstr1FilingPage', () => {
     } finally {
       client.clear();
     }
+  });
+});
+
+describe('company settings guidance', () => {
+  it.each([
+    'Company GSTIN is required to generate GSTR-1 export. Please set your company GSTIN in Settings.',
+    "Company GSTIN '123' is invalid. Please set a valid 15-character GSTIN in Settings.",
+    'Cannot determine Place of Supply from company GSTIN. Please set a valid company GSTIN in Settings.',
+  ])('links the Settings text to the company profile: %s', (message) => {
+    const html = renderToStaticMarkup(<StaticRouter location="/gstr1">{filingErrorMessage(message)}</StaticRouter>);
+    expect(html).toContain('<a href="/settings/company">Settings</a>.');
+  });
+  it('preserves unrelated messages', () => {
+    expect(filingErrorMessage('Check the invoice date.')).toBe('Check the invoice date.');
   });
 });
